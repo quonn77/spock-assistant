@@ -5,12 +5,14 @@
 //! XML report of each class once the class is done (see `surefire`).
 
 mod blocks;
+mod complete;
 mod modules;
 mod spec;
 mod surefire;
 
 use modules::{ROOT_ID, join, module_id, module_of, parse_modules};
 use openidea_plugin::diagnostics::DiagnosticsProvider;
+use openidea_plugin::providers::{CompletionItem, CompletionKind, Providers};
 use openidea_plugin::language_features::{Document, GutterAction, LanguageFeatures};
 use openidea_plugin::{
     Diagnostic, Error, Invocation, Location, Plugin, PluginRunConfiguration, PluginTestEvent, Position, Range, RunConfigurations,
@@ -49,6 +51,35 @@ impl Plugin for Main {
             }
             _ => Err(Error::NotFound(id.into())),
         }
+    }
+}
+
+impl Providers for Main {
+    fn completion(&mut self, doc: &openidea_plugin::providers::Document, at: Position, _trigger: Option<&str>) -> Vec<CompletionItem> {
+        if !doc.path.ends_with(".groovy") {
+            return vec![];
+        }
+        let (_, start) = complete::word_before(&doc.text, at.line, at.character);
+        let replace = Range::new(Position::new(at.line, start), at);
+        complete::items(&doc.text, at.line, at.character)
+            .into_iter()
+            .enumerate()
+            .map(|(n, it)| {
+                let kind = match it.kind {
+                    complete::Kind::Keyword => CompletionKind::Keyword,
+                    complete::Kind::Snippet => CompletionKind::Snippet,
+                    complete::Kind::Method => CompletionKind::Method,
+                    complete::Kind::Annotation => CompletionKind::Class,
+                };
+                let mut c = CompletionItem::new(it.label, kind);
+                c.detail = Some(it.detail.into());
+                c.insert_text = it.insert.into();
+                c.snippet = it.snippet;
+                c.replace = Some(replace);
+                c.sort_text = Some(format!("0spock{n:02}"));
+                c
+            })
+            .collect()
     }
 }
 
@@ -295,7 +326,7 @@ impl TestResults for Main {
     }
 }
 
-register_plugin!(Main, run_configurations, test_results, language_features, diagnostics);
+register_plugin!(Main, run_configurations, test_results, language_features, diagnostics, providers);
 
 #[cfg(test)]
 mod tests {

@@ -33,5 +33,5 @@ title = "Spock Assistant: Run Spec (from the gutter)"
 category = "Spock Assistant"
 
 [[contributes.providers]]
-kinds = ["gutter-actions", "diagnostics"]
+kinds = ["gutter-actions", "diagnostics", "completion"]
 languages = ["groovy"]

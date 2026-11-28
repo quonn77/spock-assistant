@@ -18,7 +18,16 @@ const LABELS: [&str; 9] = ["given", "setup", "expect", "when", "then", "and", "c
 
 /// Brace depth at the start of every line (ignoring braces in strings and comments), and whether
 /// the line starts in code rather than inside a multi-line string or comment.
-fn depths(text: &str) -> Vec<(u32, bool)> {
+pub(crate) fn depths(text: &str) -> Vec<(u32, bool)> {
+    scan(text).0
+}
+
+/// Brace depth at the end of `text`, and whether that point is in code (not in a string or comment).
+pub(crate) fn state_at_end(text: &str) -> (u32, bool) {
+    scan(text).1
+}
+
+fn scan(text: &str) -> (Vec<(u32, bool)>, (u32, bool)) {
     #[derive(Clone, Copy, PartialEq)]
     enum S {
         Code,
@@ -29,16 +38,21 @@ fn depths(text: &str) -> Vec<(u32, bool)> {
     let mut out = Vec::new();
     let mut depth: i64 = 0;
     let mut state = S::Code;
+    let mut end = (0, true);
     for line in text.lines() {
         out.push((depth.max(0) as u32, state == S::Code));
         let b: Vec<char> = line.chars().collect();
+        let mut comment = false;
         let mut i = 0;
         while i < b.len() {
             let c = b[i];
             let next = b.get(i + 1).copied();
             match state {
                 S::Code => match c {
-                    '/' if next == Some('/') => break,
+                    '/' if next == Some('/') => {
+                        comment = true;
+                        break;
+                    }
                     '/' if next == Some('*') => {
                         state = S::Block;
                         i += 1;
@@ -76,12 +90,16 @@ fn depths(text: &str) -> Vec<(u32, bool)> {
             }
             i += 1;
         }
+        end = (depth.max(0) as u32, state == S::Code && !comment);
         // A single-quoted or double-quoted string does not span lines.
         if matches!(state, S::Str(_)) {
             state = S::Code;
         }
     }
-    out
+    if text.ends_with('\n') {
+        end = (depth.max(0) as u32, state == S::Code);
+    }
+    (out, end)
 }
 
 /// Block label at the start of this line, with its UTF-16 columns.
@@ -99,7 +117,7 @@ fn label(line: &str) -> Option<(&'static str, u32, u32)> {
 }
 
 /// A method declared on this line: modifiers, `def`/`void`/a type, a quoted or plain name, `(`.
-fn is_method_header(line: &str) -> bool {
+pub(crate) fn is_method_header(line: &str) -> bool {
     let t = line.trim_start();
     if t.starts_with("//") || t.starts_with('*') {
         return false;

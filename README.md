@@ -28,7 +28,16 @@ Plugin id `quonn77.spock-assistant`. Planned, in this order:
      `where`, blocks after `where`. `and:` continues the block before it; labels inside closures,
      strings and comments are ignored.
    - Not yet: empty blocks, quick fixes, unknown labels.
-3. **Specification templates** — "New Specification" and create-test for Groovy, Java and Kotlin classes.
+3. **Completion** — *done, not yet verified inside OpenIDEA.* In Groovy specs: block labels at the
+   start of a line in a feature method; `thrown`, `Mock`, `Stub`, `Spy`, `with`, `verifyAll`, `old`,
+   ... inside feature methods; feature templates (given-when-then, expect, data-driven), fixture
+   methods and Spock annotations (`@Shared`, `@Unroll`, `@IgnoreIf`, ...) in the class body. General
+   Groovy completion comes from `groovy-language-server`, which OpenIDEA starts when it is on PATH.
+   OpenIDEA waits for that server before asking plugins, and on a large multi-module project the
+   server recompiles every Groovy file of the project on each change: if Spock completions arrive
+   late, disable the server (Settings > Language Servers) or open a single module. On Windows the
+   server's Path must point to a `.cmd` launcher (`java -jar ...-all.jar %*`), not to the jar.
+4. **Specification templates** — "New Specification" and create-test for Groovy, Java and Kotlin classes.
 
 ## Build
 
