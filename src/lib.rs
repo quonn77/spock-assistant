@@ -6,12 +6,14 @@
 
 mod blocks;
 mod complete;
+mod create_spec;
 mod modules;
 mod spec;
 mod surefire;
 
 use modules::{ROOT_ID, join, module_id, module_of, parse_modules};
 use openidea_plugin::diagnostics::DiagnosticsProvider;
+use openidea_plugin::file_actions::{FileAction, FileActions, FileOperation};
 use openidea_plugin::providers::{CompletionItem, CompletionKind, Providers};
 use openidea_plugin::language_features::{Document, GutterAction, LanguageFeatures};
 use openidea_plugin::{
@@ -80,6 +82,23 @@ impl Providers for Main {
                 c
             })
             .collect()
+    }
+}
+
+impl FileActions for Main {
+    fn file_actions(&mut self, doc: &openidea_plugin::providers::Document, _selection: Range) -> Vec<FileAction> {
+        let Some(spec) = create_spec::spec_for(&doc.path, &doc.text) else { return vec![] };
+        // An existing spec is left alone (`Create` would fail on it anyway).
+        if host::project_of(&doc.path).is_some_and(|p| p.exists(&spec.path).unwrap_or(false)) {
+            return vec![];
+        }
+        vec![FileAction {
+            title: format!("Create Spock specification {}", spec.class),
+            kind: Some("refactor".into()),
+            operations: vec![FileOperation::Create { path: spec.path.clone(), text: spec.text, overwrite: false }],
+            open: Some(spec.path),
+            ..Default::default()
+        }]
     }
 }
 
@@ -326,7 +345,7 @@ impl TestResults for Main {
     }
 }
 
-register_plugin!(Main, run_configurations, test_results, language_features, diagnostics, providers);
+register_plugin!(Main, run_configurations, test_results, language_features, diagnostics, providers, file_actions);
 
 #[cfg(test)]
 mod tests {

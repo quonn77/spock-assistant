@@ -37,7 +37,13 @@ Plugin id `quonn77.spock-assistant`. Planned, in this order:
    server recompiles every Groovy file of the project on each change: if Spock completions arrive
    late, disable the server (Settings > Language Servers) or open a single module. On Windows the
    server's Path must point to a `.cmd` launcher (`java -jar ...-all.jar %*`), not to the jar.
-4. **Specification templates** — "New Specification" and create-test for Groovy, Java and Kotlin classes.
+4. **Create a specification** — *done, not yet verified inside OpenIDEA.* On a main Java or Groovy
+   class (`src/main/java` or `src/main/groovy`), Alt+Enter offers "Create Spock specification
+   FooSpec": it creates `src/test/groovy/<package>/FooSpec.groovy` in the same module, with the
+   package, `extends Specification`, an `@Subject` field (`new Foo()`, `Mock()` for an interface,
+   `Spy()` for an abstract class, left for `setup()` when every constructor needs arguments) and a
+   sample feature, then opens it. Not offered when the spec already exists. No "New file" template:
+   OpenIDEA fills `$PACKAGE$` only for Java and Kotlin templates.
 
 ## Build
 

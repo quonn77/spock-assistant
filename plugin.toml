@@ -35,3 +35,8 @@ category = "Spock Assistant"
 [[contributes.providers]]
 kinds = ["gutter-actions", "diagnostics", "completion"]
 languages = ["groovy"]
+
+# "Create Spock specification" (Alt+Enter) on a main Java or Groovy class.
+[[contributes.providers]]
+kinds = ["code-actions"]
+languages = ["java", "groovy"]
