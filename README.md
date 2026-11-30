@@ -22,6 +22,10 @@ Plugin id `quonn77.spock-assistant`. Planned, in this order:
      same `-Dtest=` filter with OpenIDEA's Java debugger. Debugging the whole module run configuration
      from the run selector works too. No Debug icon in the gutter: a plugin can only debug an
      existing run configuration, so it could not filter by class or feature.
+   - Breakpoints in specs: OpenIDEA places breakpoints only in files of languages with their own
+     debugger, and Groovy has none (specs are debugged with the Java debugger). Turn on
+     **Settings › Debugger › Breakpoints › Allow placing breakpoints in any file**: then a click in
+     the gutter of a `.groovy` spec sets the breakpoint, and the Java debugger stops on it.
 2. **Block validation** — *first part done, not yet verified inside OpenIDEA.*
    - Done: errors while typing on misplaced block labels in Groovy specs: `then` without a
      `when`, `when` without a `then`, `given`/`setup` not first, `cleanup` followed by anything but
