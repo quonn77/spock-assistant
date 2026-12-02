@@ -37,10 +37,20 @@ Plugin id `quonn77.spock-assistant`. Planned, in this order:
    ... inside feature methods; feature templates (given-when-then, expect, data-driven), fixture
    methods and Spock annotations (`@Shared`, `@Unroll`, `@IgnoreIf`, ...) in the class body. General
    Groovy completion comes from `groovy-language-server`, which OpenIDEA starts when it is on PATH.
-   OpenIDEA waits for that server before asking plugins, and on a large multi-module project the
-   server recompiles every Groovy file of the project on each change: if Spock completions arrive
-   late, disable the server (Settings > Language Servers) or open a single module. On Windows the
-   server's Path must point to a `.cmd` launcher (`java -jar ...-all.jar %*`), not to the jar.
+   - **Use the fork [quonn77/groovy-language-server](https://github.com/quonn77/groovy-language-server)**
+     until its changes are accepted upstream
+     ([GroovyLanguageServer/groovy-language-server](https://github.com/GroovyLanguageServer/groovy-language-server)).
+     OpenIDEA waits for the server before asking plugins for completions, so a slow server delays
+     the Spock ones too. The upstream server recompiles every Groovy file of the workspace on each
+     keystroke, which on a large multi-module project takes seconds; the fork compiles only the
+     module of the edited file, waits 300 ms after the last keystroke, and resolves each Maven
+     module's dependencies with `mvn dependency:build-classpath` (completion after an edit: 3.8 s
+     before, 55 ms after, on such a project).
+   - Build it with `gradlew build` (JDK 17 or newer) and use `build/libs/groovy-language-server-all.jar`.
+   - On Windows OpenIDEA starts only programs with a `PATHEXT` extension, not a `.jar`: point the
+     server's Path (Settings › Language Servers) to a launcher such as
+     `groovy-language-server.cmd` containing
+     `@java -jar "%~dp0build\libs\groovy-language-server-all.jar" %*`.
 4. **Create a specification** — *done, not yet verified inside OpenIDEA.* On a main Java or Groovy
    class (`src/main/java` or `src/main/groovy`), Alt+Enter offers "Create Spock specification
    FooSpec": it creates `src/test/groovy/<package>/FooSpec.groovy` in the same module, with the
