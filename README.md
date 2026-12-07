@@ -46,11 +46,14 @@ Plugin id `quonn77.spock-assistant`. Planned, in this order:
      module of the edited file, waits 300 ms after the last keystroke, and resolves each Maven
      module's dependencies with `mvn dependency:build-classpath` (completion after an edit: 3.8 s
      before, 55 ms after, on such a project).
-   - Build it with `gradlew build` (JDK 17 or newer) and use `build/libs/groovy-language-server-all.jar`.
+   - Download `groovy-language-server-all.jar` from the
+     [v1.0.0-fork.1 release](https://github.com/quonn77/groovy-language-server/releases/tag/v1.0.0-fork.1)
+     ([direct link](https://github.com/quonn77/groovy-language-server/releases/download/v1.0.0-fork.1/groovy-language-server-all.jar)),
+     or build it with `gradlew build` (JDK 17 or newer) and use `build/libs/groovy-language-server-all.jar`.
+     It needs Java 17 or newer to run.
    - On Windows OpenIDEA starts only programs with a `PATHEXT` extension, not a `.jar`: point the
-     server's Path (Settings › Language Servers) to a launcher such as
-     `groovy-language-server.cmd` containing
-     `@java -jar "%~dp0build\libs\groovy-language-server-all.jar" %*`.
+     server's Path (Settings › Language Servers) to a launcher `groovy-language-server.cmd` placed
+     next to the jar, containing `@java -jar "%~dp0groovy-language-server-all.jar" %*`.
 4. **Create a specification** — *done, not yet verified inside OpenIDEA.* On a main Java or Groovy
    class (`src/main/java` or `src/main/groovy`), Alt+Enter offers "Create Spock specification
    FooSpec": it creates `src/test/groovy/<package>/FooSpec.groovy` in the same module, with the
